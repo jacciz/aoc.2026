@@ -1,4 +1,3 @@
-
 v <- paste0(rep("roygbv", 1000), collapse = "")
 
 pattern <- aoc_input(2) |> stringr::str_split(pattern = "") |> unlist()
