@@ -1,8 +1,8 @@
 i <- aoc_input(3)
-x <- i |> 
-    stringr::str_split(pattern = "") |>    
-    unlist() |> 
-    matrix(ncol = 141, nrow = 141, byrow = TRUE)
+x <- i |>
+  stringr::str_split(pattern = "") |>
+  unlist() |>
+  matrix(ncol = 141, nrow = 141, byrow = TRUE)
 
 x <- as.integer(x == "#")
 dim(x) <- c(141, 141)
@@ -16,7 +16,7 @@ dim(x) <- c(141, 141)
 
 m <- x
 
-# Find index of each '1' if a row has 21 or more '1's
+# Find index of each '1' if a row has 2 or more '1's
 corners <- lapply(
   which(rowSums(m) >= 2),
   \(r) which(m[r, ] == 1)
@@ -26,13 +26,12 @@ corners
 
 sum(
   combn(seq_along(corners), 2, \(idx) {
-
     # Intersect gets distinct pairs
     i <- intersect(corners[[idx[1]]], corners[[idx[2]]])
-   
+
     y_change <- abs(idx[1] - idx[2])
-    
-     intersect(i, i + y_change) |> length()
+
+    intersect(i, i + y_change) |> length()
   })
 )
 
@@ -50,12 +49,11 @@ corners
 
 sum(
   combn(seq_along(corners), 2, \(idx) {
-
     # Intersect gets distinct pairs
     i <- intersect(corners[[idx[1]]], corners[[idx[2]]])
-   
+
     y_change <- abs(idx[1] - idx[2])
-    
-     intersect(i, i + y_change) |> length()
+
+    intersect(i, i + y_change) |> length()
   })
 )

@@ -21,7 +21,7 @@ pattern <- n[rev(order(names(n)))] |> unname()
 found_positions <- c(0)
 lapply(pattern, \(x) {
   max_pos <- max(found_positions)
-  current_letters <- v_named[(max_pos + 2): (length(v_named) )]
+  current_letters <- v_named[(max_pos + 2):(length(v_named))]
   found_pos <- names(current_letters)[current_letters == x][[1]] |> as.integer()
   found_positions <<- c(found_positions, found_pos)
 })
