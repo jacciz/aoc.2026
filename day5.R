@@ -16,23 +16,31 @@ aoc
 
 # bksp + bksp = 0
 n_aoc <- length(aoc)
-idx <- expand.grid(1:n_aoc, 1:n_aoc, 1:n_aoc)
+# idx1 <- expand.grid(1:n_aoc, 1:n_aoc, 1:n_aoc)
+# idx2 <- expand.grid(1:n_aoc, 1:n_aoc)
+# idx3 <- expand.grid(1:n_aoc)
+# idx <- Reduce(dplyr::bind_rows, list(idx1, idx2, idx3))
 
-idx
-# idx <- expand.grid(1:6, 1:6)
+# For all possible combos
+idx <- lapply(seq_len(n_aoc), \(k) {
+  do.call(
+    expand.grid,
+    rep(list(seq_len(n_aoc)), k)
+  )
+}) |> data.table::rbindlist(fill = TRUE) |> as.matrix()
 
-# idx <- expand.grid(1:6)
 
 perform_task <- function(button, original_value){
-  print(button)
-  print(original_value)
   
-# browser()
   button_int <- as.integer(gsub("\\D", "", button)) |> suppressWarnings()
 
-
   if(grepl("^\\*", button)){
-    return(prod(original_value, button_int))
+    v <- prod(original_value, button_int)
+    if(v > 9999){
+      return(original_value)
+    } else {
+      return(v)
+    }
   }
 
   if(grepl("^\\/", button)){
@@ -40,12 +48,17 @@ perform_task <- function(button, original_value){
   }
 
   if(grepl("->", button)){
-    split <- strsplit("23->1", "->")[[1]]  
-    return(gsub(split[1], replacement = split[2], original_value))
+    split <- strsplit(button, "->")[[1]]
+    return(gsub(split[1], replacement = split[2], original_value) |> as.integer())
   }
 
   if(grepl("oct", button)){
-   return(as.integer(as.character(as.octmode(original_value))))
+    v <- as.integer(as.character(as.octmode(original_value)))
+    if(v > 9999){
+      return(original_value)
+    } else {
+      return(v)
+    }
   }
 
   if(grepl("bksp", button)){
@@ -60,29 +73,81 @@ perform_task <- function(button, original_value){
   if(!is.na(button)){
     if(original_value == 0){
       return(as.integer(button))
-    } else {
-      return(paste0(original_value, button, collapse = "") |> as.integer())
+    } else if(nchar(original_value) >= 4){
+      return(original_value)
+    } else{
+      # Trying  |> as.numeric() because this number is larger than integer allows for
+      return(paste0(original_value, as.integer(button), collapse = "")  |> as.integer())
     }
+  }
+  return("NEVER")
 }
-  "NEVER"
-}
+
+# bksp_positions <- 6
+
+aoc_map <- setNames(aoc, 1:n_aoc)
+
+matched <- idx %in% names(aoc_map)
+idx[matched] <- aoc_map[idx[matched]]
+
 
 current_value <- 0
-current_row <- idx[3,]
+all_values <- c()
 
-current_row = data.frame(1, 1, 1)
+for(row in seq_len(nrow(idx))){
 
-for(row in idx){
-  current_row <- idx[row,]
+  # Adding drop = FALSE to keep it a matrix
+  current_row <- idx[row , , drop = FALSE]
+  # print(current_row)
+  current_value <- 0
+for (col_i in seq_len(ncol(current_row))) {
+
+  button <- unname(current_row[ , col_i])
+# print(button_id)
+  if(is.na(button)
+     ) {
+      current_value <- current_value
+      next
+     }
+  
+# if (row == 10) browser()
+  current_value <- perform_task(
+    button,
+    original_value = current_value
+  )
+
 }
+  # Let's not even store this
+  if(current_value %in% all_values){
+    next
+  }
+ all_values <- c(all_values, current_value)
+}
+
+# 1530240
+all_values  |> unique() |> sum()
+
+# 841884 is too low
+
+
+# One Row ----------------------------------------------------------------
+aoc
 # for each column in current_row
-for(col_i in seq_along(1:ncol(current_row))){
-  button_id <- current_row[,col_i] |> unname()
-  button <- aoc[button_id] |> unname()
-  print(button)
-  current_value <- perform_task(button, original_value = current_value)  
-}
+current_row <- idx[10,]
 
+current_row = data.frame( "9",  "*9", "1->9" )
+current_value <- 0
+for(col_i in seq_len(ncol(current_row))){
+  button <- unname(current_row[ , col_i])
+  # print(button)
+  # browser()
+  current_value <- perform_task(button, original_value = current_value)
+
+    if(current_value > 9999){
+    current_value <- prev_value
+    next
+  }
+}
 current_value
 
 
