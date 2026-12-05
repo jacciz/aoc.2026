@@ -12,6 +12,11 @@ make_reg_exp <- function(letters, wildcard = "x") {
 }
 
 merge_pattern <- function(a, b) {
+  
+  if(b == "Z" || a == "Z"){
+    return("Z")
+  }
+  
   if (is.null(b) || length(b) == 0 || b == "") {
     return(a)
   }
@@ -20,16 +25,25 @@ merge_pattern <- function(a, b) {
     return(b)
   }
 
+
+
   a <- strsplit(a, "")[[1]]
   b <- strsplit(b, "")[[1]]
 
-  out <- ifelse(a == "x", b, ifelse(b == "x", a, a))
+  # b is the new, next string
+  b_not_in_a <- b[!a %in% c("x", b)]
+  if(any(b_not_in_a != "x")){
+    return("Z")
+  }
+
+  out <- a
+  out[a == "x"] <- b[a == "x"]
 
   paste0(out, collapse = "")
 }
 
 find_pattern <- function(s, section) {
-  # section <- "ovyvo"
+  # section <- "oob"
   # browser()
   # print(section)
   # s <- stringr::str_replace_all(s, "\\?", "x")
@@ -41,34 +55,29 @@ find_pattern <- function(s, section) {
   i <- floor(s_length / section_length)
   remainder <- s_length %% section_length
 
-  if (remainder > 0) {
-    s_end <- stringr::str_sub(s, -remainder)
-  }
-
   s_split <- substring(
     s,
     seq(1, nchar(s), by = section_length),
     pmin(seq(section_length, nchar(s), by = section_length), nchar(s))
   )
 
+  s_split <- s_split[s_split != ""]
+
   section <- Reduce(merge_pattern, s_split) |> paste0(collapse = "")
 
-  find_this <- paste0("^", make_reg_exp(section))
+  if(grepl("Z",section)){
+    # browser()
+    # s_split
+    return(NULL)
+  }
 
-  # find_this <- gsub("\\(x\\|x\\)", replacement = "(r|o|y|g|b|v|x)", find_this)
-  # if(remainder == 0){
-  #   find_this <- paste0(find_this, "$")
-  # }
+  find_this <- paste0("^", make_reg_exp(section))
 
   if_pattern_found_list <- lapply(
     seq_len(i),
     \(j) {
       stringr::str_detect(
-        substr(
-          s,
-          ((j * section_length) - (section_length - 1)),
-          j * section_length
-        ),
+        s_split[j],
         find_this
       )
     }
@@ -77,12 +86,12 @@ find_pattern <- function(s, section) {
   if_pattern_found <- all(unlist(if_pattern_found_list))
 
   if (all(remainder > 0 & if_pattern_found)) {
+     s_end <- stringr::str_sub(s, -remainder)
     section_start <- substr(section, 1, remainder)
     find_this <- make_reg_exp(section_start)
     find_this <- gsub("\\(x\\|x\\)", replacement = "(r|o|y|g|b|v|x)", find_this)
     if_pattern_found <- stringr::str_detect(s_end, find_this)
 
-    #   "xxy" in  "(o|x)(x|x)(x|x)"
     if (if_pattern_found) {
       return(section_length)
     }
@@ -106,9 +115,8 @@ s <- aoc |> paste0(collapse = "")
 s <- stringr::str_replace_all(s, "\\?", "x")
 # find_pattern(s, sec)
 # 1403 is too low
-substr(s, 1, 1403)
-# Just 1 iteration
 
+# Just 1 iteration
 for (i in seq_len(nchar(s))) {
   print(i)
 
@@ -120,6 +128,7 @@ for (i in seq_len(nchar(s))) {
   }
 }
 
+all <- c()
 # A list of them for part 1
 for (i in seq_len(length(aoc))) {
   for (j in seq_len(nchar(aoc[i]))) {
