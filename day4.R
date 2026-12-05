@@ -24,15 +24,13 @@ merge_pattern <- function(a, b) {
   if (is.null(a) || length(a) == 0 || a == "") {
     return(b)
   }
-
-
-
+# browser()
   a <- strsplit(a, "")[[1]]
   b <- strsplit(b, "")[[1]]
 
-  # b is the new, next string
-  b_not_in_a <- b[!a %in% c("x", b)]
-  if(any(b_not_in_a != "x")){
+
+  b_not_in_a <- (a == b) | (a == "x") | (b == "x")
+  if(!all(b_not_in_a)){
     return("Z")
   }
 
@@ -43,9 +41,7 @@ merge_pattern <- function(a, b) {
 }
 
 find_pattern <- function(s, section) {
-  # section <- "oob"
-  # browser()
-  # print(section)
+  
   # s <- stringr::str_replace_all(s, "\\?", "x")
   section <- stringr::str_replace_all(section, "\\?", "x")
   # print(section)
@@ -66,41 +62,45 @@ find_pattern <- function(s, section) {
   section <- Reduce(merge_pattern, s_split) |> paste0(collapse = "")
 
   if(grepl("Z",section)){
-    # browser()
-    # s_split
     return(NULL)
   }
 
-  find_this <- paste0("^", make_reg_exp(section))
+  find_this <- make_reg_exp(section)
 
-  if_pattern_found_list <- lapply(
-    seq_len(i),
-    \(j) {
-      stringr::str_detect(
-        s_split[j],
-        find_this
-      )
-    }
-  )
+  # if_pattern_found_list <- lapply(
+  #   seq_len(i),
+  #   \(j) {
+  #     stringr::str_detect(
+  #       s_split[j],
+  #       find_this
+  #     )
+  #   }
+  # )
 
-  if_pattern_found <- all(unlist(if_pattern_found_list))
+  # if_pattern_found <- all(unlist(if_pattern_found_list))
+  if_pattern_found <- TRUE
 
   if (all(remainder > 0 & if_pattern_found)) {
-     s_end <- stringr::str_sub(s, -remainder)
+
+    s_end <- stringr::str_sub(s, -remainder)
     section_start <- substr(section, 1, remainder)
     find_this <- make_reg_exp(section_start)
-    find_this <- gsub("\\(x\\|x\\)", replacement = "(r|o|y|g|b|v|x)", find_this)
-    if_pattern_found <- stringr::str_detect(s_end, find_this)
 
-    if (if_pattern_found) {
-      return(section_length)
-    }
-    # return(if_pattern_found)
+    merged <- merge_pattern(section_start, s_end)
+    
+    # find_this <- gsub("\\(x\\|x\\)", replacement = "(r|o|y|g|b|v|x)", find_this)
+    # if_pattern_found <- stringr::str_detect(s_end, find_this)
+
+    if(grepl("Z",merged)){
+    # s_split
+    return(NULL)
+  } else return(section_length)
+
   }
 
   if (if_pattern_found & remainder == 0) {
     return(section_length)
-  }
+  } else {return(NULL)}
 }
 
 # 1) Iterate each part of a string
@@ -127,6 +127,7 @@ for (i in seq_len(nchar(s))) {
     break
   }
 }
+all
 
 all <- c()
 # A list of them for part 1
