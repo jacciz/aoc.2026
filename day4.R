@@ -12,11 +12,10 @@ make_reg_exp <- function(letters, wildcard = "x") {
 }
 
 merge_pattern <- function(a, b) {
-  
-  if(b == "Z" || a == "Z"){
+  if (b == "Z" || a == "Z") {
     return("Z")
   }
-  
+
   if (is.null(b) || length(b) == 0 || b == "") {
     return(a)
   }
@@ -24,13 +23,12 @@ merge_pattern <- function(a, b) {
   if (is.null(a) || length(a) == 0 || a == "") {
     return(b)
   }
-# browser()
+  # browser()
   a <- strsplit(a, "")[[1]]
   b <- strsplit(b, "")[[1]]
 
-
   b_not_in_a <- (a == b) | (a == "x") | (b == "x")
-  if(!all(b_not_in_a)){
+  if (!all(b_not_in_a)) {
     return("Z")
   }
 
@@ -41,7 +39,6 @@ merge_pattern <- function(a, b) {
 }
 
 find_pattern <- function(s, section) {
-  
   # s <- stringr::str_replace_all(s, "\\?", "x")
   section <- stringr::str_replace_all(section, "\\?", "x")
   # print(section)
@@ -61,7 +58,7 @@ find_pattern <- function(s, section) {
 
   section <- Reduce(merge_pattern, s_split) |> paste0(collapse = "")
 
-  if(grepl("Z",section)){
+  if (grepl("Z", section)) {
     return(NULL)
   }
 
@@ -81,26 +78,28 @@ find_pattern <- function(s, section) {
   if_pattern_found <- TRUE
 
   if (all(remainder > 0 & if_pattern_found)) {
-
     s_end <- stringr::str_sub(s, -remainder)
     section_start <- substr(section, 1, remainder)
     find_this <- make_reg_exp(section_start)
 
     merged <- merge_pattern(section_start, s_end)
-    
+
     # find_this <- gsub("\\(x\\|x\\)", replacement = "(r|o|y|g|b|v|x)", find_this)
     # if_pattern_found <- stringr::str_detect(s_end, find_this)
 
-    if(grepl("Z",merged)){
-    # s_split
-    return(NULL)
-  } else return(section_length)
-
+    if (grepl("Z", merged)) {
+      # s_split
+      return(NULL)
+    } else {
+      return(section_length)
+    }
   }
 
   if (if_pattern_found & remainder == 0) {
     return(section_length)
-  } else {return(NULL)}
+  } else {
+    return(NULL)
+  }
 }
 
 # 1) Iterate each part of a string
