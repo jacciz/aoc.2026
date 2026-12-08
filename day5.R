@@ -91,20 +91,20 @@ for (row in seq_len(nrow(idx))) {
   current_row <- idx[row, , drop = FALSE]
 
   current_value <- 0
-  
+
   for (col_i in seq_len(ncol(current_row))) {
     button <- unname(current_row[1, col_i])
 
-    if (
-      is.na(button)
-    ) {
+    if (is.na(button)) {
       next
     }
-    if(col_i > 1 &&
+    if (
+      col_i > 1 &&
         identical(button, "bksp") &&
-        identical(current_row[1, col_i - 1], "bksp")){
-         current_value <-0 
-        }
+        identical(current_row[1, col_i - 1], "bksp")
+    ) {
+      current_value <- 0
+    }
 
     current_value <- perform_task(
       button,
@@ -119,7 +119,7 @@ for (row in seq_len(nrow(idx))) {
   }
 }
 
-as.integer(ls(seen))  |> unique() |> sum()
+as.integer(ls(seen)) |> unique() |> sum()
 
 # FOr the test data
 testthat::expect_equal(perform_task(aoc[1], 9999), 9999)
@@ -160,12 +160,10 @@ seen[["0"]] <- TRUE
 
 
 while (length(queue)) {
-
   current <- queue[1]
   queue <- queue[-1]
 
   for (button in buttons) {
-
     next_value <- perform_task(button, current)
 
     key <- as.character(next_value)
